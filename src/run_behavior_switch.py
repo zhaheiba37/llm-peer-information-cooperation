@@ -40,7 +40,7 @@ API_KEYS = (
 
 def ledger_name(out, provider):
     identifier = hashlib.sha256(str(out.resolve()).encode()).hexdigest()[:20]
-    return f'revision_{provider}_{identifier}_budget.jsonl'
+    return f'study_{provider}_{identifier}_budget.jsonl'
 
 
 def save(path, data):
@@ -160,7 +160,7 @@ class CheckedAPI:
     def call(self, messages, purpose):
         actual = self.api.call(messages, purpose)
         if actual['response'].get('model') != self.plan['response_model']:
-            reason = 'Returned model identifier differs from historical control.'
+            reason = 'Returned model identifier differs from the paired control settings.'
             game.control.stop(reason)
             raise RuntimeError(reason)
         if request_settings(actual['request']) != self.plan['request_settings']:

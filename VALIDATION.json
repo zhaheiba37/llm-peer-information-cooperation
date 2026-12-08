@@ -8,21 +8,21 @@
     "mixed"
   ],
   "portable_analysis_synthetic_statistics_test": "passed",
-  "plotting_test": "passed for revision figures 2\u20136 using the historical results",
+  "plotting_test": "passed for Figures 2–6 using the stored experimental results",
   "API_requests_during_packaging": 0,
   "original_experiment_data_included": false,
   "credential_like_literals_found": 0,
   "absolute_windows_paths_found": 0,
   "source_module_count": 26,
   "notes": "No live API or current model availability verification performed; synthetic outputs excluded.",
-  "revision": {
+  "extended_studies": {
     "plan_only_provider_study_combinations_verified": 9,
     "paid_execution_calls_replaced_by_mock_for": [
       "switch",
       "trust",
       "fishery"
     ],
-    "historical_result_cross_check": "Passed for figures 2\u20136, tables 3\u20134, round-6 switch levels, and early-depletion counts",
+    "historical_result_cross_check": "Passed for figures 2–6, tables 3–4, round-6 switch levels, and early-depletion counts",
     "public_goods_regression_tests": 6,
     "API_requests_during_packaging": 0,
     "original_experiment_data_included": false

@@ -14,8 +14,8 @@
   {
     "file": "src/check_revision_r1.py",
     "original_sha256": "20be085003f1c07f72084aeed07d5d6b89cf20caeb3e23b76f67e77c4863ce9e",
-    "packaged_sha256": "436b50b3ff38a5c48e7538306d7bf7b264f7d8dd8c1c5bab8bea3a9478e97ad2",
-    "adapted": false
+    "packaged_sha256": "12d9aba19af124528ed844082fdbaef6d777d19871dd29873ebc52feee5e1069",
+    "adapted": true
   },
   {
     "file": "src/prompts_v7.py",
@@ -140,7 +140,7 @@
   {
     "file": "src/run_behavior_switch.py",
     "original_sha256": "bdd23d11512b5dda329504f64e22364dc5925939dbb100062a15ebea9dc01978",
-    "packaged_sha256": "fa5a48c4dec18184200fc031b3b1b023a95e4d7a368ff5d84c6ac0d4bac1529a",
+    "packaged_sha256": "78a00f7ed7777104086768924375e33cf9776fd0a3c06bb3caaa554c63738ff4",
     "adapted": true
   },
   {

@@ -1,4 +1,4 @@
-"""Candidate comprehension revision; diagnostic only, not a new formal design."""
+"""Comprehension checks for the public-goods prompts and decision rules."""
 import prompts_v7 as p
 
 RULES = '''Your group has four participants: A (you), B, C, and D. The same group plays 10 rounds.

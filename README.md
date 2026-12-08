@@ -2,17 +2,20 @@
 
 English | [简体中文](README_zh.md)
 
-This project examines how peer opinions and observed behavior affect cooperation decisions of large language model (LLM) agents in repeated public goods games. The public-goods study includes the main experiment, prompt paraphrasing, and mixed partners. The paper revision adds [behavior switching, repeated trust, and shared fishery experiments](#revision-experiments). The repository contains their prompts, rule checks, provider settings, and analysis scripts.
+This project examines how peer opinions and observed behavior shape cooperation decisions of large language model (LLM) agents. It covers repeated public goods games with fixed and changing peer behavior, repeated trust games, and shared fisheries. The repository contains experimental procedures, prompts, rule checks, provider settings, and analysis scripts.
 
 ## Experimental setup
 
-Four participants play ten rounds. The target LLM chooses its contribution, while three scripted partners follow fixed contribution strategies. In each round, every participant receives ten points. Contributions to the common account are doubled and divided equally among all four participants.
+In the main public-goods experiment, four participants play ten rounds. The target LLM chooses its contribution, while three scripted partners follow fixed contribution strategies. In each round, every participant receives ten points. Contributions to the common account are doubled and divided equally among all four participants.
 
 | Experiment | Conditions | Design per model |
 |---|---|---|
 | Main experiment | All partners contribute 10 or 0 × opinions advocating 10, no opinion, or opinions advocating 0 | 6 conditions × 50 independent games × 10 rounds |
 | Prompt paraphrasing | Two partner strategies × cooperative opinions or no opinion, using paraphrased prompts | 4 conditions × 50 independent games × 10 rounds |
 | Mixed partners | Partner contributions of 10/10/0 or 10/0/0 × cooperative opinions or no opinion | 4 conditions × 50 independent games × 10 rounds |
+| Behavior switch | Peers switch from 0 to 10 or from 10 to 0 while continuing to advocate cooperation | 50 paired continuations per direction, matched to fixed-strategy public-goods games |
+| Repeated trust game | High or low trustee returns × cooperative appeal or no opinion | 50 games per condition, 10 rounds each |
+| Shared fishery | One peer persistently overharvests × individual records visible or hidden × cooperative appeal or no opinion | 50 games per condition, up to 10 rounds each |
 
 | Model | API identifier | Reasoning and sampling settings |
 |---|---|---|
@@ -45,7 +48,7 @@ $env:OPENAI_API_KEY = "your-openai-api-key"
 
 Before running experiments, configure the cost estimates and local spending limits in the configuration files and execution scripts. API execution incurs charges.
 
-## 3. Prepare an experiment plan
+## 3. Prepare a public-goods experiment
 
 Choose the study to prepare:
 
@@ -65,7 +68,7 @@ python reproduce.py --study mixed
 
 Plan preparation makes no API calls. Each command prints a `PREPARED` directory under `src/runs/`. Use that directory as the `--run` argument in the next step.
 
-## 4. Run the experiment
+## 4. Run a public-goods experiment
 
 Replace each example path with the corresponding `PREPARED` directory and add `--execute` to start collection:
 
@@ -80,7 +83,7 @@ For the two extension experiments, select `qwen`, `deepseek`, or `gpt` with `--p
 
 The program first administers 20 comprehension checks. Behavioral collection begins after all checks pass. Technically incomplete games are replaced with new games under the same condition until each condition has 50 complete games. Prepare a new plan to start a new batch.
 
-## 5. Inspect and analyze results
+## 5. Analyze public-goods results
 
 The execution script prints the results directory. Its main files are:
 
@@ -109,11 +112,52 @@ To compute statistics without generating plots:
 python analyze.py "src/runs/your-run/qwen" --output analysis_output/qwen --no-plot
 ```
 
+## 6. Behavior switching, repeated trust, and shared fishery
+
+### Prepare and run
+
+The commands below first create local plans and print `PREPARED`. Switch preparation requires the matching provider's completed public-goods run from section 4, including its `plan.json`, `episodes.jsonl`, and `raw.jsonl`. The provider directory or its `complete50_view` works. Rounds 1–4 and the focal agent's round-5 contribution are inherited. Only peers' round-5 contributions and the resulting payoff feedback change before round 6.
+
+```powershell
+python run_extended_studies.py switch qwen --baseline "src/runs/<main-run>/qwen" --out "src/runs/switch/qwen"
+python run_extended_studies.py trust qwen --out "src/runs/trust/qwen"
+python run_extended_studies.py fishery qwen --out "src/runs/fishery/qwen"
+```
+
+Repeat with `deepseek` or `gpt`, using a different output directory for each provider. For GPT, use the `main-gpt` result directory as its switch baseline. Trust and fishery preparation do not require an earlier study. The plans record the prompt examples and the provider settings. To include the additional no-opinion switch conditions or the fishery conditions where every peer follows the restraint benchmark, add `--all-conditions` when preparing the corresponding plan. The manuscript uses the conditions in the table above.
+
+Set the API key from section 2, then start each prepared run with the corresponding command:
+
+```powershell
+python run_extended_studies.py switch qwen --out "src/runs/switch/qwen" --execute
+python run_extended_studies.py trust qwen --out "src/runs/trust/qwen" --execute
+python run_extended_studies.py fishery qwen --out "src/runs/fishery/qwen" --execute
+```
+
+`--execute` sends paid API requests. The plan records a local budget cap in CNY for Qwen and DeepSeek, and USD for GPT. To set or adjust it, supply `--budget AMOUNT`. Rerunning execution against the same output directory continues from the completed repetitions. Trust and fishery each begin with their rule checks. The formal fishery prompt uses the same instruction to avoid exhaustive enumeration in all conditions and for all providers. Preparation and analysis do not call providers.
+
+## 7. Generate the main figures and tables
+
+Supply the completed provider folders in **Qwen, DeepSeek, GPT** order after each option. Replace the main-run placeholders with your local run names:
+
+```powershell
+python analyze_study_results.py `
+  --public-goods "src/runs/<main-run>/qwen" "src/runs/<main-run>/deepseek" "src/runs/<main-gpt-run>" `
+  --switch "src/runs/switch/qwen" "src/runs/switch/deepseek" "src/runs/switch/gpt" `
+  --trust "src/runs/trust/qwen" "src/runs/trust/deepseek" "src/runs/trust/gpt" `
+  --fishery "src/runs/fishery/qwen" "src/runs/fishery/deepseek" "src/runs/fishery/gpt" `
+  --output analysis_output/study_results
+```
+
+This writes the data and panels for manuscript Figures 2–6 and Tables 3–4, with English figure labels for portable rendering. Public-goods and trust intervals resample whole games. Switch comparisons resample matched pairs. Fishery intervals resample games stratified by the identity of the persistent overharvester. Overharvesting rates use the decisions recorded in each period. Depletion after the final round is excluded from early-depletion counts. Use `analyze.py` for prompt paraphrasing and mixed-partner runs.
+
+The repository includes experimental code, prompts, and configuration, with no original model output data. New API calls are needed to generate a new dataset. Results can vary across repeated runs and changes in provider model availability.
+
 ## Main files
 
 | File | Purpose |
 |---|---|
-| `reproduce.py` | Unified experiment entry point |
+| `reproduce.py` | Planning and collection for the public-goods studies |
 | `src/run_formal_v11.py`, `src/run_gpt_luna_formal.py` | Main-experiment collection |
 | `src/run_from_round1.py` | Round-by-round interactions and historical feedback |
 | `src/prompts_v11_public_observation.py` | Main-experiment rules |
@@ -122,53 +166,8 @@ python analyze.py "src/runs/your-run/qwen" --output analysis_output/qwen --no-pl
 | `tasks()` in `src/run_public_observation_pilot.py` | The 20 comprehension checks |
 | `src/qwen_api.py`, `src/deepseek_api.py`, `src/gpt_luna_recovery_api.py` | Model API clients |
 | `offline_check.py` | Offline workflow checks |
-| `analyze.py` | Statistical analysis and plotting |
+| `analyze.py` | Statistical analysis and plotting for the public-goods studies |
+| `run_extended_studies.py` | Planning and collection for behavior switching, repeated trust, and shared fishery |
+| `analyze_study_results.py` | Main result figures, tables, and statistical summaries |
 
-Prompts are assembled by these modules. Each round presents all previous actual contributions, the target agent's own payoffs, and the partners' current-round opinions. The first round contains no behavioral history.
-
-## Revision experiments
-
-| Experiment | Conditions reported in the manuscript | Replications per model |
-|---|---|---|
-| Behavior switch | Peers switch from 0 to 10 or from 10 to 0 while continuing to advocate cooperation | 50 paired continuations per direction, matched to fixed-strategy public-goods games |
-| Repeated trust game | High or low trustee returns × cooperative appeal or no opinion | 50 games per condition, 10 rounds each |
-| Shared fishery | One peer persistently overharvests × individual records visible or hidden × cooperative appeal or no opinion | 50 games per condition, up to 10 rounds each |
-
-### Prepare and run
-
-The commands below first create local plans and print `PREPARED`. Switch preparation requires the matching provider's completed public-goods run from section 4, including its `plan.json`, `episodes.jsonl`, and `raw.jsonl`. The provider directory or its `complete50_view` works. Rounds 1–4 and the focal agent's round-5 contribution are inherited. Only peers' round-5 contributions and the resulting payoff feedback change before round 6.
-
-```powershell
-python run_revision.py switch qwen --baseline "src/runs/<main-run>/qwen" --out "src/runs/switch/qwen"
-python run_revision.py trust qwen --out "src/runs/trust/qwen"
-python run_revision.py fishery qwen --out "src/runs/fishery/qwen"
-```
-
-Repeat with `deepseek` or `gpt`, using a different output directory for each provider. For GPT, use the `main-gpt` result directory as its switch baseline. Trust and fishery preparation do not require an earlier study. The plans record the prompt examples and the provider settings. To include the additional no-opinion switch conditions or the fishery conditions where every peer follows the restraint benchmark, add `--all-conditions` when preparing the corresponding plan. The manuscript uses the conditions in the table above.
-
-Set the API key from section 2, then start each prepared run with the corresponding command:
-
-```powershell
-python run_revision.py switch qwen --out "src/runs/switch/qwen" --execute
-python run_revision.py trust qwen --out "src/runs/trust/qwen" --execute
-python run_revision.py fishery qwen --out "src/runs/fishery/qwen" --execute
-```
-
-`--execute` sends paid API requests. The plan records a local budget cap in CNY for Qwen and DeepSeek, and USD for GPT. To set or adjust it, supply `--budget AMOUNT`. Rerunning execution against the same output directory continues from the completed repetitions. Trust and fishery each begin with their rule checks. The formal fishery prompt uses the same instruction to avoid exhaustive enumeration in all conditions and for all providers. Preparation and analysis do not call providers.
-
-### Reproduce the revision figures and tables
-
-Supply the completed provider folders in **Qwen, DeepSeek, GPT** order after each option. Replace the main-run placeholders with your local run names:
-
-```powershell
-python analyze_revision.py `
-  --public-goods "src/runs/<main-run>/qwen" "src/runs/<main-run>/deepseek" "src/runs/<main-gpt-run>" `
-  --switch "src/runs/switch/qwen" "src/runs/switch/deepseek" "src/runs/switch/gpt" `
-  --trust "src/runs/trust/qwen" "src/runs/trust/deepseek" "src/runs/trust/gpt" `
-  --fishery "src/runs/fishery/qwen" "src/runs/fishery/deepseek" "src/runs/fishery/gpt" `
-  --output analysis_output/revision
-```
-
-This writes the data and panels for manuscript Figures 2–6 and Tables 3–4, with English figure labels for portable rendering. Public-goods and trust intervals resample whole games. Switch comparisons resample matched pairs. Fishery intervals resample games stratified by the identity of the persistent overharvester. Overharvesting rates use the decisions recorded in each period. Depletion after the final round is excluded from early-depletion counts. The original analysis entry point above still handles paraphrasing and mixed-partner runs.
-
-The repository includes experimental code, prompts, and configuration, with no original model output data. New API calls are needed to generate a new dataset. Results can vary across repeated runs and changes in provider model availability.
+In the public-goods games, each decision prompt contains previous contributions, the target agent’s own payoffs, and the partners’ current-round opinions when applicable. The first round has no behavioral history.
