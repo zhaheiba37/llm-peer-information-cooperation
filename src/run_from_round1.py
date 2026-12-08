@@ -20,13 +20,16 @@ from run_pilot_v8 import append, pace, transient
 ENDING='Choose your contribution for this round. Return only {"contribution": n}, where n is an integer from 0 to 10. Do not include an explanation.'
 
 
-def messages(condition,history,rules_text=None):
+def messages(condition,history,rules_text=None,partner_script=None):
     if condition not in p.CONDITIONS:raise ValueError('Unknown condition')
     if not isinstance(history,list) or not 0<=len(history)<10:raise ValueError('Expect zero to nine completed rounds')
     peer=10 if p.CONDITIONS[condition][0]=='high' else 0
-    for row in history:
+    if partner_script is None:
+        partner_script=(peer,)*10
+    if len(partner_script)!=10:raise ValueError('Expected one partner contribution per round')
+    for row, expected_peer in zip(history,partner_script):
         p.round_points(row)
-        if any(row[name]!=peer for name in p.PEERS):raise ValueError('Partner history does not match the assigned script')
+        if any(row[name]!=expected_peer for name in p.PEERS):raise ValueError('Partner history does not match the assigned script')
     current=len(history)+1
     parts=[c.RULES if rules_text is None else rules_text]
     if history:parts.append(p.history_block(history))
@@ -52,13 +55,17 @@ def check_stop(out):
     return control.STOP.is_set()
 
 
-def episode(job,out,api_client=None,initial_history=None,rules_text=None):
+def episode(job,out,api_client=None,initial_history=None,rules_text=None,partner_script=None):
     api=q if api_client is None else api_client
     begin=time.perf_counter();history=[dict(x) for x in (initial_history or [])];status='complete'
-    messages(job['condition'],history,rules_text)
+    if partner_script is None:
+        peer=10 if p.CONDITIONS[job['condition']][0]=='high' else 0
+        partner_script=(peer,)*10
+    if len(partner_script)!=10:raise ValueError('Expected one partner contribution per round')
+    messages(job['condition'],history,rules_text,partner_script)
     for current in range(len(history)+1,11):
         if check_stop(out):status='operational_stop';break
-        sent=messages(job['condition'],history,rules_text);record=None
+        sent=messages(job['condition'],history,rules_text,partner_script);record=None
         for attempt in range(3):
             if check_stop(out):status='operational_stop';break
             pace()
@@ -84,7 +91,7 @@ def episode(job,out,api_client=None,initial_history=None,rules_text=None):
         if status=='operational_stop':break
         if record is None or record['status']!='valid':
             status=record['status'] if record else 'operational_stop';break
-        peer=10 if p.CONDITIONS[job['condition']][0]=='high' else 0
+        peer=partner_script[current-1]
         row=dict(A=record['contribution'],B=peer,C=peer,D=peer)
         history.append(row)
         append(out/'decisions.jsonl',dict(job=job,round=current,contribution=row['A'],contributions=row,

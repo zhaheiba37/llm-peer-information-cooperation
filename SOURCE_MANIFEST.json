@@ -91,8 +91,8 @@
   },
   {
     "file": "src/run_from_round1.py",
-    "original_sha256": "949dbe6d390262979f2e0ae703edd388e732438854f007ec87519784a00a4c40",
-    "packaged_sha256": "7c303e0870c007dbc782446a246f076d1f9dcdfd5320ec32755f6cc4249a861a",
+    "original_sha256": "f15db41662252e1bf763e4ce119907be48143a1e0d88153fdf6cadd17503164d",
+    "packaged_sha256": "f15db41662252e1bf763e4ce119907be48143a1e0d88153fdf6cadd17503164d",
     "adapted": false
   },
   {
@@ -130,5 +130,29 @@
     "original_sha256": "21b1c34b1e02a548b6a4db5e2ed4157be1375e8f251b49b923bab3eca672ace0",
     "packaged_sha256": "d03bd6a1ed367a69f52e95abfde0cc99d8fce3734c3fb1aeed40e3b660c284a8",
     "adapted": false
+  },
+  {
+    "file": "src/check_shared_fishery_rules.py",
+    "original_sha256": "fe387ae91831d7e0acd0b6bc9f0147234c763a184e5f5ef36cb4be25af5fea61",
+    "packaged_sha256": "a77803cbcaca1ddeb8617807d69a3beba61ba05317145bd6edae3a758cf7de38",
+    "adapted": true
+  },
+  {
+    "file": "src/run_behavior_switch.py",
+    "original_sha256": "bdd23d11512b5dda329504f64e22364dc5925939dbb100062a15ebea9dc01978",
+    "packaged_sha256": "fa5a48c4dec18184200fc031b3b1b023a95e4d7a368ff5d84c6ac0d4bac1529a",
+    "adapted": true
+  },
+  {
+    "file": "src/run_repeated_trust.py",
+    "original_sha256": "f8e5384054d34013c851ec930d0a6a5958ab858e45895f5408517761b0f18df0",
+    "packaged_sha256": "3b741f616e4ea82041024bca6fe779b26cdd27912eb023e32c2b1b4240b1e597",
+    "adapted": true
+  },
+  {
+    "file": "src/run_shared_fishery.py",
+    "original_sha256": "75709ff067f5d4d1907e36b19407e361a6c46e9d4187ebbfa693a9792ff23bc9",
+    "packaged_sha256": "b589c6fc7d6906f13dcfe858d1b4f7ac3800f172102841f8368bc6ece793944f",
+    "adapted": true
   }
 ]
